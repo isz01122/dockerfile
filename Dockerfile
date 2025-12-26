@@ -1,17 +1,17 @@
-FROM node:12-alpine
+FROM alpine:latest
 
-WORKDIR /app
-COPY *.json ./
-COPY *.js ./
+ARG PB_VERSION=0.18.8
 
-COPY ./bin ./bin/
-COPY ./public ./public/
-COPY ./routes ./routes/
-COPY ./views ./views/
+RUN apk add --no-cache \
+    unzip \
+    ca-certificates \
+    openssh
 
-RUN chown -Rf node:node .
+# download and unzip PocketBase
+ADD https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_amd64.zip /tmp/pb.zip
+RUN unzip /tmp/pb.zip -d /pb/
 
-USER node
-EXPOSE 3000
-RUN npm ci --only=production
-ENTRYPOINT [ "npm", "start" ]
+EXPOSE 8080
+
+# start PocketBase
+CMD ["/pb/pocketbase", "serve", "--http=0.0.0.0:8080"]
